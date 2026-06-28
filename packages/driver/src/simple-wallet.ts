@@ -42,6 +42,7 @@ export class SimpleWallet implements Wallet {
     public remove(addr: string): boolean {
         const i = this.keys.findIndex(k => k.address === addr.toLowerCase())
         if (i >= 0) {
+            this.keys[i].privateKey.fill(0)
             this.keys.splice(i, 1)
             return true
         }

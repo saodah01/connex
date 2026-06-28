@@ -52,6 +52,7 @@ export function newTxSigningService(readyDriver: Promise<Connex.Signer>, msg: Co
         },
         delegate(url, signer) {
             R.ensure(typeof url === 'string', `arg0: expected url string`)
+            R.ensure(/^https?:\/\//i.test(url), `arg0: url must use http or https protocol`)
             R.test(signer, V.optional(R.address), 'arg1')
             opts.delegator = { url, signer: signer && signer.toLowerCase() }
             return this

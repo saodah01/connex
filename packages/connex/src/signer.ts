@@ -31,6 +31,9 @@ export const createSync: NewSignerFunc = async (genesisId: string) => {
             options.comment && s1.link(options.comment)
             if (options.delegator) {
                 const url = options.delegator.url
+                if (!/^https?:\/\//i.test(url)) {
+                    throw new Error('delegator url must use http or https protocol')
+                }
                 s1.delegate(async (unsignedTx) => {
                     const res = await fetch(url, {
                         method: 'POST',
