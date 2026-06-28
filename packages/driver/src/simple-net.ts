@@ -40,10 +40,11 @@ export class SimpleNet implements Net {
             }
             return resp.data
         } catch (err) {
-            if (err.isAxiosError) {
-                throw convertError(err)
+            const axErr = err as AxiosError
+            if (axErr.isAxiosError) {
+                throw convertError(axErr)
             }
-            throw new Error(`${method} ${resolve(this.baseURL, path)}: ${err.message}`)
+            throw new Error(`${method} ${resolve(this.baseURL, path)}: ${(err as Error).message || err}`)
         }
     }
     public openWebSocketReader(path: string): Net.WebSocketReader {

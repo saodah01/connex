@@ -8,7 +8,7 @@ import BigNumber from 'bignumber.js'
 const version = require('../package.json').version
 
 process.on('unhandledRejection', reason => {
-    //console.error('unhandled promise rejection', reason)
+    console.error('unhandled promise rejection:', reason)
 })
 
 const baseUrl = process.argv[2] || 'http://localhost:8669/'

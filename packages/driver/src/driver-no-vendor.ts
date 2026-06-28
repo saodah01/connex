@@ -186,6 +186,7 @@ export class DriverNoVendor implements Connex.Driver {
                 if (err instanceof InterruptedError) {
                     break
                 }
+                console.warn('head tracker poll error:', (err as Error).message || err)
             }
 
             if (attemptWs) {
@@ -195,11 +196,16 @@ export class DriverNoVendor implements Connex.Driver {
                     if (err instanceof InterruptedError) {
                         break
                     }
+                    console.warn('head tracker websocket error:', (err as Error).message || err)
                 }
             }
             try {
                 await this.int.wrap(sleep(8 * 1000))
-            } catch {
+            } catch (err) {
+                if (err instanceof InterruptedError) {
+                    break
+                }
+                console.warn('head tracker sleep interrupted unexpectedly:', (err as Error).message || err)
                 break
             }
         }

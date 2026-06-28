@@ -14,7 +14,7 @@ export function newDriverGuard(
                 errHandler(err)
             } else {
                 // tslint:disable-next-line:no-console
-                console.warn(`Connex-Driver[MALFORMED RESPONSE]: ${err.message}`)
+                console.warn(`Connex-Driver[MALFORMED RESPONSE]: ${(err as Error).message}`)
             }
         }
         return obj
