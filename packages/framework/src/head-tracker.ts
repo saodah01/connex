@@ -17,7 +17,9 @@ export function newHeadTracker(driver: Connex.Driver) {
                             if (finalizedBlk && finalizedBlk.id != finalized) {
                                 finalized = finalizedBlk.id
                             }
-                        } catch { void 0 }
+                        } catch (err) {
+                            console.warn('failed to fetch finalized block:', (err as Error).message || err)
+                        }
                     }
                     head = { ...newHead }
                     const resolversCopy = resolvers

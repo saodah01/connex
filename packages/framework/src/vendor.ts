@@ -71,7 +71,9 @@ export function newTxSigningService(readyDriver: Promise<Connex.Signer>, msg: Co
                     const driver = await readyDriver
                     return await driver.signTx(transformedMsg, opts)
                 } catch (err) {
-                    throw new Rejected(err.message)
+                    const rejected = new Rejected((err as Error).message || String(err))
+                    if (err instanceof Error) { rejected.cause = err }
+                    throw rejected
                 }
             })()
         }
@@ -101,7 +103,9 @@ function newCertSigningService(readyDriver: Promise<Connex.Signer>, msg: Connex.
                     const driver = await readyDriver
                     return await driver.signCert(msg, opts)
                 } catch (err) {
-                    throw new Rejected(err.message)
+                    const rejected = new Rejected((err as Error).message || String(err))
+                    if (err instanceof Error) { rejected.cause = err }
+                    throw rejected
                 }
             })()
         }
@@ -109,6 +113,7 @@ function newCertSigningService(readyDriver: Promise<Connex.Signer>, msg: Connex.
 }
 
 class Rejected extends Error {
+    cause?: Error
     constructor(msg: string) {
         super(msg)
     }
@@ -129,7 +134,7 @@ const clauseScheme: V.Scheme<Connex.Vendor.TxMessage[number]> = {
             new abi.Function(v as any).signature
             return ''
         } catch (err) {
-            return `expected valid ABI (${err.message})`
+            return `expected valid ABI (${(err as Error).message})`
         }
     })
 }
