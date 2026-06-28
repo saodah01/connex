@@ -7,3 +7,5 @@ coverage
 
 *.js
 *.d.ts
+# test files have their own tsconfig via jest
+__tests__
