@@ -3,6 +3,7 @@ import { DriverNoVendor } from './driver-no-vendor'
 import { Net, Wallet } from './interfaces'
 import { Transaction, Certificate, blake2b256 } from 'thor-devkit'
 import { randomBytes } from 'crypto'
+import { extractHead } from './common'
 
 /** class fully implements DriverInterface */
 export class Driver extends DriverNoVendor {
@@ -26,14 +27,7 @@ export class Driver extends DriverNoVendor {
         return new Driver(
             net,
             genesis,
-            {
-                id: best.id,
-                number: best.number,
-                timestamp: best.timestamp,
-                parentID: best.parentID,
-                txsFeatures: best.txsFeatures,
-                gasLimit: best.gasLimit
-            },
+            extractHead(best),
             wallet)
     }
 
