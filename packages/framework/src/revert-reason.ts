@@ -19,3 +19,17 @@ export function decodeRevertReason(data: string): string {
         return ''
     }
 }
+
+/** Augment a single VM output with a decoded revert reason if reverted */
+export function augmentOutputWithRevertReason(output: Connex.VM.Output): Connex.VM.Output {
+    if (output.reverted) {
+        const revertReason = decodeRevertReason(output.data)
+        return { ...output, revertReason }
+    }
+    return output
+}
+
+/** Augment an array of VM outputs with decoded revert reasons */
+export function augmentOutputsWithRevertReason(outputs: Connex.VM.Output[]): Connex.VM.Output[] {
+    return outputs.map(augmentOutputWithRevertReason)
+}

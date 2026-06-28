@@ -26,24 +26,46 @@ export function newVendor(driver: Connex.Signer): Connex.Vendor {
     }
 }
 
-export function newTxSigningService(readyDriver: Promise<Connex.Signer>, msg: Connex.Vendor.TxMessage): Connex.Vendor.TxSigningService {
-    const opts: Connex.Signer.TxOptions = {}
-
+/** Common setters shared by both tx and cert signing services */
+function createSigningCommonSetters(opts: { signer?: string, link?: string, onAccepted?: () => void }) {
     return {
-        signer(addr) {
+        signer(addr: string) {
             opts.signer = R.test(addr, R.address, 'arg0').toLowerCase()
             return this
         },
+        link(url: string) {
+            opts.link = R.test(url, R.string, 'arg0')
+            return this
+        },
+        accepted(cb: () => void) {
+            R.ensure(typeof cb === 'function', 'arg0: expected function')
+            opts.onAccepted = cb
+            return this
+        }
+    }
+}
+
+/** Wrap a signing call so rejections become Rejected errors */
+async function wrapSigningRequest<T>(readyDriver: Promise<Connex.Signer>, fn: (driver: Connex.Signer) => Promise<T>): Promise<T> {
+    try {
+        const driver = await readyDriver
+        return await fn(driver)
+    } catch (err) {
+        throw new Rejected(err.message)
+    }
+}
+
+export function newTxSigningService(readyDriver: Promise<Connex.Signer>, msg: Connex.Vendor.TxMessage): Connex.Vendor.TxSigningService {
+    const opts: Connex.Signer.TxOptions = {}
+
+    return ({
+        ...createSigningCommonSetters(opts),
         gas(gas) {
             opts.gas = R.test(gas, R.uint64, 'arg0')
             return this
         },
         dependsOn(txid) {
             opts.dependsOn = R.test(txid, R.bytes32, 'arg0').toLowerCase()
-            return this
-        },
-        link(url) {
-            opts.link = R.test(url, R.string, 'arg0')
             return this
         },
         comment(text) {
@@ -56,56 +78,25 @@ export function newTxSigningService(readyDriver: Promise<Connex.Signer>, msg: Co
             opts.delegator = { url, signer: signer && signer.toLowerCase() }
             return this
         },
-        accepted(cb) {
-            R.ensure(typeof cb === 'function', 'arg0: expected function')
-            opts.onAccepted = cb
-            return this
-        },
         request() {
             const transformedMsg = msg.map(c => ({
                 ...c,
                 value: new BigNumber(c.value).toString(10),
             }))
-            return (async () => {
-                try {
-                    const driver = await readyDriver
-                    return await driver.signTx(transformedMsg, opts)
-                } catch (err) {
-                    throw new Rejected(err.message)
-                }
-            })()
+            return wrapSigningRequest(readyDriver, d => d.signTx(transformedMsg, opts))
         }
-    }
+    }) as Connex.Vendor.TxSigningService
 }
 
 function newCertSigningService(readyDriver: Promise<Connex.Signer>, msg: Connex.Vendor.CertMessage): Connex.Vendor.CertSigningService {
     const opts: Connex.Signer.CertOptions = {}
 
-    return {
-        signer(addr) {
-            opts.signer = R.test(addr, R.address, 'arg0').toLowerCase()
-            return this
-        },
-        link(url) {
-            opts.link = R.test(url, R.string, 'arg0')
-            return this
-        },
-        accepted(cb) {
-            R.ensure(typeof cb === 'function', 'arg0: expected function')
-            opts.onAccepted = cb
-            return this
-        },
+    return ({
+        ...createSigningCommonSetters(opts),
         request() {
-            return (async () => {
-                try {
-                    const driver = await readyDriver
-                    return await driver.signCert(msg, opts)
-                } catch (err) {
-                    throw new Rejected(err.message)
-                }
-            })()
+            return wrapSigningRequest(readyDriver, d => d.signCert(msg, opts))
         }
-    }
+    }) as Connex.Vendor.CertSigningService
 }
 
 class Rejected extends Error {

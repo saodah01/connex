@@ -1,37 +1,13 @@
-import { decodeRevertReason } from './revert-reason'
-import * as R from './rules'
+import { augmentOutputsWithRevertReason } from './revert-reason'
 import BigNumber from 'bignumber.js'
+import { ExplainOptions, createExplainOptionSetters } from './explain-options'
 
 export function newExplainer(readyDriver: Promise<Connex.Driver>, clauses: Connex.VM.Clause[]): Connex.VM.Explainer {
-    const opts: {
-        caller?: string
-        gas?: number
-        gasPrice?: string
-        gasPayer?: string
-    } = {}
+    const opts: ExplainOptions = {}
     let cacheHints: string[] | undefined
 
-    return {
-        caller(addr) {
-            opts.caller = R.test(addr, R.address, 'arg0').toLowerCase()
-            return this
-        },
-        gas(gas) {
-            opts.gas = R.test(gas, R.uint64, 'arg0')
-            return this
-        },
-        gasPrice(gp) {
-            opts.gasPrice = R.test(gp, R.bigInt, 'arg0').toString().toLowerCase()
-            return this
-        },
-        gasPayer(addr) {
-            opts.gasPayer = R.test(addr, R.address, 'arg0').toLowerCase()
-            return this
-        },
-        cache(hints) {
-            cacheHints = R.test(hints, [R.address], 'arg0').map(t => t.toLowerCase())
-            return this
-        },
+    return ({
+        ...createExplainOptionSetters(opts, (h) => { cacheHints = h }),
         execute() {
             const transformedClauses = clauses.map(c => {
                 return {
@@ -47,15 +23,7 @@ export function newExplainer(readyDriver: Promise<Connex.Driver>, clauses: Conne
                     ...opts
                 },
                 d.head.id, cacheHints))
-                .then(outputs => {
-                    return outputs.map(o => {
-                        if (o.reverted) {
-                            const revertReason = decodeRevertReason(o.data)
-                            return { ...o, revertReason }
-                        }
-                        return o
-                    })
-                })
+                .then(outputs => augmentOutputsWithRevertReason(outputs))
         }
-    }
+    }) as Connex.VM.Explainer
 }

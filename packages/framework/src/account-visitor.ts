@@ -1,8 +1,9 @@
 import { abi } from 'thor-devkit'
-import { decodeRevertReason } from './revert-reason'
+import { augmentOutputWithRevertReason } from './revert-reason'
 import { newFilter } from './filter'
 import { newTxSigningService } from './vendor'
 import * as R from './rules'
+import { ExplainOptions, createExplainOptionSetters } from './explain-options'
 
 export function newAccountVisitor(
     readyDriver: Promise<Connex.Driver>,
@@ -48,40 +49,16 @@ function newMethod(
 ): Connex.Thor.Account.Method {
 
     let value: string | number = 0
-    const opts: {
-        caller?: string
-        gas?: number
-        gasPrice?: string
-        gasPayer?: string
-    } = {}
+    const opts: ExplainOptions = {}
 
     let cacheHints: string[] | undefined
 
-    return {
+    return ({
         value(val) {
             value = R.test(val, R.bigInt, 'arg0')
             return this
         },
-        caller(addr) {
-            opts.caller = R.test(addr, R.address, 'arg0').toLowerCase()
-            return this
-        },
-        gas(gas) {
-            opts.gas = R.test(gas, R.uint64, 'arg0')
-            return this
-        },
-        gasPrice(gp) {
-            opts.gasPrice = R.test(gp, R.bigInt, 'arg0').toString().toLowerCase()
-            return this
-        },
-        gasPayer(addr: string) {
-            opts.gasPayer = R.test(addr, R.address, 'arg0').toLowerCase()
-            return this
-        },
-        cache(hints) {
-            cacheHints = R.test(hints, [R.address], 'arg0').map(t => t.toLowerCase())
-            return this
-        },
+        ...createExplainOptionSetters(opts, (h) => { cacheHints = h }),
         asClause: (...args) => {
             const inputsLen = (coder.definition.inputs || []).length
             R.ensure(inputsLen === args.length, `args count expected ${inputsLen}`)
@@ -108,12 +85,12 @@ function newMethod(
             ))
                 .then(outputs => outputs[0])
                 .then(output => {
-                    if (output.reverted) {
-                        const revertReason = decodeRevertReason(output.data)
-                        return { ...output, revertReason, decoded: {} }
+                    const augmented = augmentOutputWithRevertReason(output)
+                    if (augmented.reverted) {
+                        return { ...augmented, decoded: {} }
                     } else {
-                        const decoded = coder.decode(output.data)
-                        return { ...output, decoded }
+                        const decoded = coder.decode(augmented.data)
+                        return { ...augmented, decoded }
                     }
                 })
         },
@@ -121,7 +98,7 @@ function newMethod(
             const clause = this.asClause(...args)
             return newTxSigningService(readyDriver, [{...clause, abi: coder.definition}])
         }
-    }
+    }) as Connex.Thor.Account.Method
 }
 
 function newEvent(
