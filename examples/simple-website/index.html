@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connex Demo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Connex Demo</h1>
+        <p class="subtitle">A simple demo page for the VeChain Connex dApp library</p>
+    </header>
+
+    <main>
+        <section class="intro">
+            <h2>What is Connex?</h2>
+            <p>
+                Connex is the standard interface for developing decentralized applications (dApps)
+                on the VeChain Thor blockchain. It provides a unified API for account management,
+                transaction signing, and smart contract interaction.
+            </p>
+        </section>
+
+        <section class="status-section">
+            <h2>Connection Status</h2>
+            <div id="status-display" class="status-box">
+                <span id="status-indicator" class="indicator offline"></span>
+                <span id="status-text">Not connected</span>
+            </div>
+            <button id="connect-btn" class="btn">Check Connection</button>
+        </section>
+
+        <section class="info-section">
+            <h2>Quick Links</h2>
+            <ul>
+                <li><a href="https://github.com/vechain/connex" target="_blank" rel="noopener noreferrer">Connex on GitHub</a></li>
+                <li><a href="https://docs.vechain.org/" target="_blank" rel="noopener noreferrer">VeChain Documentation</a></li>
+                <li><a href="https://www.vechain.org/" target="_blank" rel="noopener noreferrer">VeChain Official Website</a></li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Connex Demo. Licensed under LGPL-3.0.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
