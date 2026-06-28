@@ -111,10 +111,12 @@
     </div>
     <script>
         function post(msg) {
-            parent.postMessage({
-                src: 'connex-helper',
-                action: msg
-            }, '*')
+            if (parent !== window) {
+                parent.postMessage({
+                    src: 'connex-helper',
+                    action: msg
+                }, document.referrer ? new URL(document.referrer).origin : '*')
+            }
         }
     </script>
 </body>

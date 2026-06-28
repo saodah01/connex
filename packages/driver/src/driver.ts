@@ -83,6 +83,10 @@ export class Driver extends DriverNoVendor {
 
         let tx: Transaction | undefined
         if (options.delegator) {
+            const delegatorUrl = options.delegator.url
+            if (!/^https?:\/\//i.test(delegatorUrl)) {
+                throw new Error('delegator url must use http or https protocol')
+            }
             const delegatedTx = new Transaction({ ...txBody, reserved: { features: 1/* vip191 */ } })
             const originSig = await key.sign(delegatedTx.signingHash())
             const unsigned = {

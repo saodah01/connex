@@ -1,7 +1,7 @@
 // maps src to library promise
 const cache: Record<string, Promise<unknown>> = {}
 
-export function loadLibrary<T>(src: string, libName: string): Promise<T> {
+export function loadLibrary<T>(src: string, libName: string, integrity?: string): Promise<T> {
     let lib = cache[src] as Promise<T> | undefined
     if (!lib) {
         const script = document.createElement('script')
@@ -10,6 +10,10 @@ export function loadLibrary<T>(src: string, libName: string): Promise<T> {
             script.onerror = err => reject(new Error(err.toString()))
         })
         script.src = src
+        if (integrity) {
+            script.integrity = integrity
+            script.crossOrigin = 'anonymous'
+        }
         document.body.appendChild(script)
     }
     return lib

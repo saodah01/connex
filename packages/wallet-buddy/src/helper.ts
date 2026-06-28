@@ -77,7 +77,18 @@ export function connect(src: string): Helper {
 
     const actionFrame = createActionIframe()
 
+    const expectedOrigin = (() => {
+        try {
+            return new URL(actionFrame.src).origin
+        } catch {
+            return window.location.origin
+        }
+    })()
+
     const msgHandler = (ev: MessageEvent<any>) => {
+        if (expectedOrigin !== 'null' && ev.origin !== expectedOrigin) {
+            return
+        }
         if (ev.data && ev.data.src === 'connex-helper' && ev.data.action) {
             switch (ev.data.action) {
                 case 'close':
